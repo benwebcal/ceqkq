@@ -42,3 +42,27 @@ export interface Frontmatter {
 }
 
 /** Issue codes emitted by the normalizer and migration report. */
+export type NormalizationIssueCode =
+  | 'missing-title'
+  | 'brace-removed'
+  | 'colon-separated'
+  | 'unescaped-colon'
+  | 'site-suffix-removed'
+  | 'year-missing'
+  | 'year-suspicious'
+  | 'slug-empty'
+  | 'slug-collision';
+
+export interface NormalizationIssue {
+  code: NormalizationIssueCode;
+  message: string;
+}
+
+/** A single row of the front-matter migration review report. */
+export interface ReviewRow {
+  filename: string;
+  originalStem: string;
+  frontmatter: Frontmatter;
+  issues: NormalizationIssue[];
+  proposedFilename: string;
+}
