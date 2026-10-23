@@ -66,3 +66,19 @@ export interface ReviewRow {
   issues: NormalizationIssue[];
   proposedFilename: string;
 }
+
+export interface MigrationReport {
+  version: number;
+  generatedAt: string;
+  total: number;
+  autoNormalizable: number;
+  needsReview: number;
+  entries: ReviewRow[];
+}
+
+/** Check whether a value is a supported front-matter status. */
+export function isFrontmatterStatus(value: unknown): value is FrontmatterStatus {
+  return typeof value === 'string' && FRONTMATTER_STATUSES.includes(value as FrontmatterStatus);
+}
+
+/** Validate a candidate Frontmatter object, returning human-readable issues. */
