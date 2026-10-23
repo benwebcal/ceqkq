@@ -18,3 +18,12 @@ export interface ContentRules {
   maxSlugLength: number;
   forbiddenFilenameChars: string;
 }
+
+export const DEFAULT_RULES_FILE = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'config',
+  'content-rules.json',
+);
+
+/** Read content rules from disk, checking required fields and types. */
