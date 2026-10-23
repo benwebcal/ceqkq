@@ -82,3 +82,33 @@ export function isFrontmatterStatus(value: unknown): value is FrontmatterStatus 
 }
 
 /** Validate a candidate Frontmatter object, returning human-readable issues. */
+export function validateFrontmatter(value: unknown): string[] {
+  const issues: string[] = [];
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return ['Front-matter must be an object'];
+  }
+  const record = value as Partial<Frontmatter>;
+  if (typeof record.title !== 'string' || record.title.trim().length === 0) {
+    issues.push('title must be a non-empty string');
+  }
+  if (typeof record.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.slug)) {
+    issues.push('slug must be a lowercase hyphenated identifier');
+  }
+  if (typeof record.category !== 'string' || record.category.trim().length === 0) {
+    issues.push('category must be a non-empty string');
+  }
+  if (typeof record.source !== 'string') {
+    issues.push('source must be a string');
+  }
+  if (record.year !== null && (typeof record.year !== 'number' || !Number.isInteger(record.year) ||
+      record.year < 1900 || record.year > 2100)) {
+    issues.push('year must be null or an integer between 1900 and 2100');
+  }
+  if (!Array.isArray(record.tags) || record.tags.some((tag) => typeof tag !== 'string' || tag.length === 0)) {
+    issues.push('tags must be an array of non-empty strings');
+  }
+  if (!isFrontmatterStatus(record.status)) {
+    issues.push(`status must be one of ${FRONTMATTER_STATUSES.join(', ')}`);
+  }
+  return issues;
+}
