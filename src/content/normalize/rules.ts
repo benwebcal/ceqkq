@@ -69,3 +69,11 @@ export function loadContentRules(rulesFile: string = DEFAULT_RULES_FILE): Conten
   }
   return rules as ContentRules;
 }
+
+let cachedRules: ContentRules | undefined;
+
+/** Return the default rules, loaded once per process. */
+export function getContentRules(): ContentRules {
+  if (!cachedRules) cachedRules = loadContentRules();
+  return cachedRules;
+}
