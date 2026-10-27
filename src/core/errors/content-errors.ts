@@ -56,3 +56,31 @@ export class ContentError extends ValidationError {
   }
 }
 
+export class UnreadableFileError extends ContentError {
+  constructor(file: string, cause: unknown) {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    super('UNREADABLE_FILE', `Cannot read file (${reason})`, file);
+    this.name = 'UnreadableFileError';
+  }
+}
+
+export class InvalidUtf8Error extends ContentError {
+  constructor(file: string, offset?: number) {
+    super(
+      'INVALID_UTF8',
+      offset === undefined
+        ? 'File is not valid UTF-8'
+        : `Invalid UTF-8 byte sequence at byte offset ${offset}`,
+      file,
+    );
+    this.name = 'InvalidUtf8Error';
+  }
+}
+
+export class InvalidContentError extends ContentError {
+  constructor(file: string, message: string, line?: number) {
+    super('INVALID_CONTENT', message, file, line);
+    this.name = 'InvalidContentError';
+  }
+}
+
