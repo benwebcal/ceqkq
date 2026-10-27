@@ -104,3 +104,40 @@ export function formatReport(result) {
   );
   return lines.join('\n');
 }
+
+function main() {
+  let options;
+  try {
+    options = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error(`Invalid arguments: ${(error).message}`);
+    console.error('Usage: node scripts/validate-content.mjs [--dir <path>] [--strict-urls] [--absolute] [--quiet]');
+    process.exitCode = 2;
+    return;
+  }
+  if (options.help) {
+    console.log([
+      'Usage: node scripts/validate-content.mjs [options] [<dir>]',
+      '',
+      'Validate Markdown files for UTF-8, front matter, duplicate slugs, and safe URLs.',
+      '  -d, --dir <path>   Directory to inspect (default: content/articles)',
+      '      --strict-urls  Treat unsafe link/image URLs as errors',
+      '      --absolute     Show absolute paths in diagnostics',
+      '  -q, --quiet        Only print the summary line',
+      '  -h, --help         Show this help',
+    ].join('\n'));
+    return;
+  }
+  const result = validateContent(options);
+  if (!options.quiet && result.diagnostics.length > 0) {
+    for (const line of formatDiagnostics(result.diagnostics)) console.error(line);
+  }
+  if (!options.quiet) {
+    console.log(
+      `Checked ${result.files} file(s): ${result.documents} parsed, ` +
+      `${result.summary.errors} error(s), ${result.summary.warnings} warning(s) ` +
+      `across ${result.summary.files} file(s).`,
+    );
+  }
+  if (!result.ok) process.exitCode = 1;
+}
