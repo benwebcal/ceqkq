@@ -28,3 +28,66 @@ export function parseArgs(argv) {
   return options;
 }
 
+export function validateContent(options = {}) {
+  const baseDir = path.resolve(options.dir ?? ARTICLES_DIR);
+  if (!fs.existsSync(baseDir) || !fs.statSync(baseDir).isDirectory()) {
+    return {
+      ok: false,
+      files: 0,
+      documents: 0,
+      summary: { errors: 1, warnings: 0, files: 1 },
+      diagnostics: [{
+        file: baseDir,
+        code: 'UNREADABLE_FILE',
+        severity: 'error',
+        message: `Content directory does not exist: ${baseDir}`,
+      }],
+    };
+  }
+  let files;
+  try {
+    files = listMarkdownFiles(baseDir);
+  } catch (error) {
+    return {
+      ok: false,
+      files: 0,
+      documents: 0,
+      summary: { errors: 1, warnings: 0, files: 1 },
+      diagnostics: [error.toDiagnostic()],
+    };
+  }
+  const display = (file) => options.relative === false
+    ? file
+    : path.relative(PROJECT_ROOT, file).split(path.sep).join('/');
+  const result = loadMarkdownDirectory(baseDir, { strictUrls: options.strictUrls === true });
+  const diagnostics = result.diagnostics.map((item) => ({ ...item, file: display(item.file) }));
+  const documents = result.documents.length;
+  if (options.strictUrls) {
+    for (const document of result.documents) {
+      for (const ref of document.unsafeReferences) {
+        diagnostics.push({
+          file: display(document.file),
+          line: ref.line,
+          code: 'UNSAFE_URL',
+          severity: 'error',
+          message: `Unsafe ${ref.kind} URL "${ref.url}": ${ref.check.reason ?? 'disallowed'}`,
+        });
+      }
+    }
+  }
+  diagnostics.sort((a, b) => {
+    const fileOrder = a.file < b.file ? -1 : a.file > b.file ? 1 : 0;
+    if (fileOrder !== 0) return fileOrder;
+    return (a.line ?? 0) - (b.line ?? 0);
+  });
+  const summary = summarizeDiagnostics(diagnostics);
+  const filesWithErrors = new Set(diagnostics.filter((d) => d.severity === 'error').map((d) => d.file));
+  return {
+    ok: summary.errors === 0,
+    files: files.length,
+    documents,
+    summary,
+    diagnostics,
+    filesWithErrors: filesWithErrors.size,
+  };
+}
