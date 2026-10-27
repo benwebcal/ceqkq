@@ -91,3 +91,16 @@ export function validateContent(options = {}) {
     filesWithErrors: filesWithErrors.size,
   };
 }
+
+export function formatReport(result) {
+  const lines = [];
+  if (result.diagnostics.length > 0) {
+    lines.push(...formatDiagnostics(result.diagnostics));
+  }
+  lines.push(
+    `Checked ${result.files} file(s): ${result.documents} parsed, ` +
+    `${result.summary.errors} error(s), ${result.summary.warnings} warning(s) ` +
+    `across ${result.summary.files} file(s).`,
+  );
+  return lines.join('\n');
+}
