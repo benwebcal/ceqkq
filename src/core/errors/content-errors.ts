@@ -84,3 +84,31 @@ export class InvalidContentError extends ContentError {
   }
 }
 
+export class EmptyContentError extends ContentError {
+  constructor(file: string) {
+    super('EMPTY_CONTENT', 'File contains no readable text', file, 1);
+    this.name = 'EmptyContentError';
+  }
+}
+
+export class MissingFrontmatterError extends ContentError {
+  constructor(file: string) {
+    super('MISSING_FRONTMATTER', 'Missing front matter block delimited by "---"', file, 1);
+    this.name = 'MissingFrontmatterError';
+  }
+}
+
+export class InvalidFrontmatterError extends ContentError {
+  constructor(file: string, message: string, line?: number) {
+    super('INVALID_FRONTMATTER', message, file, line);
+    this.name = 'InvalidFrontmatterError';
+  }
+}
+
+export class DuplicateSlugError extends ContentError {
+  constructor(file: string, slug: string, firstFile: string) {
+    super('DUPLICATE_SLUG', `Duplicate slug "${slug}" (first seen in ${firstFile})`, file);
+    this.name = 'DuplicateSlugError';
+  }
+}
+
