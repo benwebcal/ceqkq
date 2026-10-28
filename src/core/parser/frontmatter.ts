@@ -31,3 +31,19 @@ function unquote(value: string): string {
   }
   return value;
 }
+
+function splitKeyValue(line: string): [string, string] | null {
+  const match = /^([A-Za-z][A-Za-z0-9_-]*)\s*:\s*(.*)$/.exec(line);
+  return match ? [match[1], match[2]] : null;
+}
+
+function parseInlineList(value: string): string[] {
+  const inner = value.trim().replace(/^\[/, '').replace(/\]$/, '');
+  if (inner.trim().length === 0) return [];
+  return inner.split(',').map((part) => unquote(part.trim())).filter((part) => part.length > 0);
+}
+
+/**
+ * Parse a YAML-like `---` front matter block from the beginning of a document.
+ * Supports scalars, inline arrays, and indented `- item` lists.
+ */
