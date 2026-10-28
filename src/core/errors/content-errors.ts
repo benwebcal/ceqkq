@@ -112,3 +112,34 @@ export class DuplicateSlugError extends ContentError {
   }
 }
 
+export class UnsafeUrlError extends ContentError {
+  constructor(file: string, url: string, reason: string, line?: number) {
+    super('UNSAFE_URL', `Unsafe URL "${url}": ${reason}`, file, line);
+    this.name = 'UnsafeUrlError';
+  }
+}
+
+/** Format a list of diagnostics as `file:line: [CODE] message` lines. */
+export function formatDiagnostics(diagnostics: readonly ContentDiagnostic[]): string[] {
+  return diagnostics.map((item) => {
+    const location = item.line === undefined ? item.file : `${item.file}:${item.line}`;
+    return `${location}: [${item.code}] ${item.message}`;
+  });
+}
+
+/** Count diagnostics by severity and distinct affected files. */
+export function summarizeDiagnostics(diagnostics: readonly ContentDiagnostic[]): {
+  errors: number;
+  warnings: number;
+  files: number;
+} {
+  let errors = 0;
+  let warnings = 0;
+  const files = new Set<string>();
+  for (const item of diagnostics) {
+    if (item.severity === 'error') errors += 1;
+    else warnings += 1;
+    files.add(item.file);
+  }
+  return { errors, warnings, files: files.size };
+}
