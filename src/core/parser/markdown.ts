@@ -78,3 +78,16 @@ export function extractLinks(source: string, file: string): MarkdownReference[] 
 export function extractImages(source: string, file: string): MarkdownReference[] {
   return extractReferences(source, file).images;
 }
+
+/** Validate UTF-8 decoding strictness and reject empty or NUL-bearing bodies. */
+export function validateDecodedText(buffer: Buffer, file: string): string {
+  const decoded = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  const text = decoded.replace(/^\uFEFF/, '');
+  if (text.trim().length === 0) {
+    throw new EmptyContentError(file);
+  }
+  if (text.includes('\u0000')) {
+    throw new InvalidContentError(file, 'Document contains NUL byte', 1);
+  }
+  return text;
+}
