@@ -16,3 +16,16 @@ export interface MarkdownReference {
   check: UrlCheck;
 }
 
+export interface ExtractedReferences {
+  links: MarkdownReference[];
+  images: MarkdownReference[];
+  /** Lines inside fenced code blocks, excluded from extraction. */
+  unsafe: MarkdownReference[];
+}
+
+const FENCE_PATTERN = /^\s*(`{3,}|~{3,})/;
+
+/**
+ * Extract inline Markdown links and images, skipping fenced code blocks.
+ * Unsafe URLs are reported in `unsafe` rather than silently dropped.
+ */
