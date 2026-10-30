@@ -29,3 +29,44 @@ const FENCE_PATTERN = /^\s*(`{3,}|~{3,})/;
  * Extract inline Markdown links and images, skipping fenced code blocks.
  * Unsafe URLs are reported in `unsafe` rather than silently dropped.
  */
+export function extractReferences(source: string, file: string): ExtractedReferences {
+  const lines = source.split(/\r\n|\n|\r/);
+  const links: MarkdownReference[] = [];
+  const images: MarkdownReference[] = [];
+  const unsafe: MarkdownReference[] = [];
+  let fenceMarker: string | null = null;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    const lineNo = index + 1;
+    const fence = FENCE_PATTERN.exec(line);
+    if (fence) {
+      const marker = fence[1];
+      if (fenceMarker === null) fenceMarker = marker[0];
+      else if (marker[0] === fenceMarker && marker.length >= (fenceMarker === '`' ? 3 : 3)) {
+        fenceMarker = null;
+      }
+      continue;
+    }
+    if (fenceMarker !== null) continue;
+
+    const pattern = /(!?)\[([^\]]*)\]\(\s*([^\s)]+)(?:\s+"[^"]*")?\s*\)/g;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(line)) !== null) {
+      const kind: ReferenceKind = match[1] === '!' ? 'image' : 'link';
+      const reference: MarkdownReference = {
+        kind,
+        text: match[2].trim(),
+        url: match[3],
+        line: lineNo,
+        check: checkUrl(match[3], kind),
+      };
+      if (reference.check.safe) {
+        (kind === 'image' ? images : links).push(reference);
+      } else {
+        unsafe.push(reference);
+      }
+    }
+  }
+  return { links, images, unsafe };
+}
