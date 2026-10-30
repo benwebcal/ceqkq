@@ -101,3 +101,44 @@ export function parseFrontmatter(source: string, file: string): FrontmatterBlock
   const frontmatter = validateFrontmatterRecord(record, file, startLine);
   return { frontmatter, lineCount: endLine - startLine + 1, startLine };
 }
+
+function validateFrontmatterRecord(record: Record<string, unknown>, file: string, startLine: number): Frontmatter {
+  const lineOf = (key: string) => startLine + 1;
+  const title = record.title;
+  if (typeof title !== 'string' || title.trim().length === 0) {
+    throw new InvalidFrontmatterError(file, 'Front matter "title" must be a non-empty string', lineOf('title'));
+  }
+  const slug = record.slug;
+  if (typeof slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new InvalidFrontmatterError(file, 'Front matter "slug" must be a lowercase hyphenated identifier', lineOf('slug'));
+  }
+  const category = record.category;
+  if (typeof category !== 'string' || category.trim().length === 0) {
+    throw new InvalidFrontmatterError(file, 'Front matter "category" must be a non-empty string', lineOf('category'));
+  }
+  const source = record.source;
+  if (typeof source !== 'string') {
+    throw new InvalidFrontmatterError(file, 'Front matter "source" must be a string', lineOf('source'));
+  }
+  const year = record.year;
+  if (year !== null && (typeof year !== 'number' || !Number.isInteger(year) || year < 1900 || year > 2100)) {
+    throw new InvalidFrontmatterError(file, 'Front matter "year" must be null or an integer between 1900 and 2100', lineOf('year'));
+  }
+  const tags = record.tags;
+  if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string' || tag.trim().length === 0)) {
+    throw new InvalidFrontmatterError(file, 'Front matter "tags" must be an array of non-empty strings', lineOf('tags'));
+  }
+  const status = record.status;
+  if (!isFrontmatterStatus(status)) {
+    throw new InvalidFrontmatterError(file, 'Front matter "status" must be draft, published, or review', lineOf('status'));
+  }
+  return {
+    title: title.trim(),
+    slug,
+    category: category.trim(),
+    source: source.trim(),
+    year: year as number | null,
+    tags: [...new Set((tags as string[]).map((tag) => tag.trim().toLowerCase()))],
+    status: status as FrontmatterStatus,
+  };
+}
