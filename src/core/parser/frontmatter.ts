@@ -142,3 +142,19 @@ function validateFrontmatterRecord(record: Record<string, unknown>, file: string
     status: status as FrontmatterStatus,
   };
 }
+
+/** Serialize a Frontmatter record back into a `---` delimited header. */
+export function serializeFrontmatter(frontmatter: Frontmatter): string {
+  const lines = [
+    FRONTMATTER_DELIMITER,
+    `title: ${frontmatter.title}`,
+    `slug: ${frontmatter.slug}`,
+    `category: ${frontmatter.category}`,
+    `source: ${frontmatter.source}`,
+    `year: ${frontmatter.year === null ? 'null' : frontmatter.year}`,
+    `tags: [${frontmatter.tags.join(', ')}]`,
+    `status: ${frontmatter.status}`,
+    FRONTMATTER_DELIMITER,
+  ];
+  return `${lines.join('\n')}\n`;
+}
