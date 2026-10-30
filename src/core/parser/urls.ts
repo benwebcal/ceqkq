@@ -51,3 +51,7 @@ export function checkUrl(raw: string, kind: ReferenceKind = 'link'): UrlCheck {
   }
   return { url, safe: true };
 }
+
+export function isSafeUrl(raw: string, kind: ReferenceKind = 'link'): boolean {
+  return checkUrl(raw, kind).safe;
+}
