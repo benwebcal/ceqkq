@@ -70,3 +70,11 @@ export function extractReferences(source: string, file: string): ExtractedRefere
   }
   return { links, images, unsafe };
 }
+
+export function extractLinks(source: string, file: string): MarkdownReference[] {
+  return extractReferences(source, file).links;
+}
+
+export function extractImages(source: string, file: string): MarkdownReference[] {
+  return extractReferences(source, file).images;
+}
