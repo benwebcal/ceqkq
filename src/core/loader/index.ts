@@ -20,3 +20,29 @@ export interface LoadOptions extends ParseOptions {
 }
 
 /** Read a single Markdown file with strict UTF-8, name, and parse checks. */
+export function loadMarkdown(file: string, options: LoadOptions = {}): ParsedDocument {
+  const label = options.displayName ?? file;
+  const base = path.basename(file);
+  const nameIssues = validateArticleName(base);
+  if (nameIssues.length > 0) {
+    throw new InvalidFrontmatterError(label, nameIssues.join('; '), 1);
+  }
+  let buffer: Buffer;
+  try {
+    const stat = fs.statSync(file);
+    if (!stat.isFile()) {
+      throw new Error('not a regular file');
+    }
+    buffer = fs.readFileSync(file);
+  } catch (error) {
+    throw new UnreadableFileError(label, error);
+  }
+  try {
+    return parseMarkdownBuffer(buffer, label, options);
+  } catch (error) {
+    if (error instanceof Error && error.name === 'TypeError' && /UTF-8/i.test(error.message)) {
+      throw new InvalidUtf8Error(label);
+    }
+    throw error;
+  }
+}
