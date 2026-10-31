@@ -66,3 +66,10 @@ export function listMarkdownFiles(dir: string): string[] {
   }
   return result;
 }
+
+export interface LoadDirectoryResult {
+  documents: ParsedDocument[];
+  diagnostics: ContentDiagnostic[];
+}
+
+/** Load every Markdown file in `dir`, collecting per-file diagnostics instead of aborting. */
