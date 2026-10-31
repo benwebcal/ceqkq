@@ -73,3 +73,39 @@ export interface LoadDirectoryResult {
 }
 
 /** Load every Markdown file in `dir`, collecting per-file diagnostics instead of aborting. */
+export function loadMarkdownDirectory(dir: string, options: LoadOptions = {}): LoadDirectoryResult {
+  const files = listMarkdownFiles(dir);
+  const seenSlugs = options.seenSlugs ?? new Map<string, string>();
+  const documents: ParsedDocument[] = [];
+  const diagnostics: ContentDiagnostic[] = [];
+  for (const file of files) {
+    const label = options.displayName ? `${options.displayName}/${path.basename(file)}` : file;
+    try {
+      const document = loadMarkdown(file, { ...options, displayName: label, seenSlugs, strictUrls: false });
+      documents.push(document);
+      for (const ref of document.unsafeReferences) {
+        diagnostics.push({
+          file: label,
+          line: ref.line,
+          code: 'UNSAFE_URL',
+          severity: 'warning',
+          message: `Unsafe ${ref.kind} URL "${ref.url}": ${ref.check.reason ?? 'disallowed'}`,
+        });
+      }
+    } catch (error) {
+      if (error instanceof InvalidUtf8Error || error instanceof UnreadableFileError ||
+          error instanceof DuplicateSlugError || error instanceof UnsafeUrlError ||
+          error instanceof InvalidFrontmatterError) {
+        diagnostics.push(error.toDiagnostic());
+      } else {
+        diagnostics.push({
+          file: label,
+          code: 'INVALID_CONTENT',
+          severity: 'error',
+          message: (error as Error).message,
+        });
+      }
+    }
+  }
+  return { documents, diagnostics };
+}
