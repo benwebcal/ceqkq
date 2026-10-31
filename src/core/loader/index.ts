@@ -46,3 +46,23 @@ export function loadMarkdown(file: string, options: LoadOptions = {}): ParsedDoc
     throw error;
   }
 }
+
+/** Recursively list `.md` files under `dir`, sorted deterministically. */
+export function listMarkdownFiles(dir: string): string[] {
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch (error) {
+    throw new UnreadableFileError(dir, error);
+  }
+  const result: string[] = [];
+  for (const entry of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      result.push(...listMarkdownFiles(full));
+    } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+      result.push(full);
+    }
+  }
+  return result;
+}
