@@ -20,3 +20,16 @@ export interface ParsedDocument {
   unsafeReferences: MarkdownReference[];
 }
 
+export interface ParseOptions {
+  /** Map of slug -> first file that claimed it, for duplicate detection across a corpus. */
+  seenSlugs?: Map<string, string>;
+  /** Throw UnsafeUrlError on unsafe references instead of collecting them. */
+  strictUrls?: boolean;
+}
+
+export interface ParseResult {
+  document: ParsedDocument;
+  references: ExtractedReferences;
+}
+
+/** Parse a UTF-8 Markdown source string into a structured document. */
