@@ -77,3 +77,14 @@ export function parseMarkdown(
     unsafeReferences: references.unsafe,
   };
 }
+
+/** Parse a UTF-8 byte buffer with strict decoding and reference extraction. */
+export function parseMarkdownBuffer(
+  buffer: Buffer,
+  file = '<input>',
+  options: ParseOptions = {},
+): ParsedDocument {
+  return parseMarkdown(validateDecodedText(buffer, file), file, options);
+}
+
+/** Parse a document and return both the structured document and raw references. */
