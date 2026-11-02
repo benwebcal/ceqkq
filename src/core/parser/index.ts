@@ -33,3 +33,47 @@ export interface ParseResult {
 }
 
 /** Parse a UTF-8 Markdown source string into a structured document. */
+export function parseMarkdown(
+  source: string,
+  file = '<input>',
+  options: ParseOptions = {},
+): ParsedDocument {
+  if (typeof source !== 'string' || source.trim().length === 0) {
+    throw new EmptyContentError(file);
+  }
+  const block = parseFrontmatter(source, file);
+  const { frontmatter } = block;
+  if (options.seenSlugs) {
+    const existing = options.seenSlugs.get(frontmatter.slug);
+    if (existing !== undefined && existing !== file) {
+      throw new DuplicateSlugError(file, frontmatter.slug, existing);
+    }
+    if (existing === undefined) options.seenSlugs.set(frontmatter.slug, file);
+  }
+  const lines = source.split(/\r\n|\n|\r/);
+  const bodyLines = lines.slice(block.lineCount);
+  let leading = 0;
+  while (leading < bodyLines.length && bodyLines[leading].trim().length === 0) leading += 1;
+  const body = bodyLines.slice(leading).join('\n');
+  if (body.trim().length === 0) {
+    throw new EmptyContentError(file);
+  }
+  const bodyStartLine = block.lineCount + leading + 1;
+  const references = extractReferences(body, file);
+  for (const ref of [...references.links, ...references.images, ...references.unsafe]) {
+    ref.line += bodyStartLine - 1;
+  }
+  if (options.strictUrls && references.unsafe.length > 0) {
+    const first = references.unsafe[0];
+    throw new UnsafeUrlError(file, first.url, first.check.reason ?? 'unsafe URL', first.line);
+  }
+  return {
+    file,
+    frontmatter,
+    body,
+    bodyStartLine,
+    links: references.links,
+    images: references.images,
+    unsafeReferences: references.unsafe,
+  };
+}
