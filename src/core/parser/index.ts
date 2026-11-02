@@ -88,3 +88,27 @@ export function parseMarkdownBuffer(
 }
 
 /** Parse a document and return both the structured document and raw references. */
+export function parseWithReferences(
+  source: string,
+  file = '<input>',
+  options: ParseOptions = {},
+): ParseResult {
+  const document = parseMarkdown(source, file, options);
+  return {
+    document,
+    references: {
+      links: document.links,
+      images: document.images,
+      unsafe: document.unsafeReferences,
+    },
+  };
+}
+
+/** Reassemble a parsed document into canonical Markdown text. */
+export function renderMarkdown(document: ParsedDocument): string {
+  return `${serializeFrontmatter(document.frontmatter)}\n${document.body}\n`;
+}
+
+export { parseFrontmatter, serializeFrontmatter } from './frontmatter.ts';
+export { extractReferences, extractLinks, extractImages, validateDecodedText } from './markdown.ts';
+export { checkUrl, isSafeUrl } from './urls.ts';
