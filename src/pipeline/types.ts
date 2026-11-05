@@ -40,3 +40,33 @@ export interface LinkRules {
   onUnsafe: 'strip' | 'error';
 }
 
+export interface ContentRules {
+  version: number;
+  categories: Record<string, string>;
+  defaultCategory: string;
+  allowedCategories: string[];
+  minYear: number;
+  maxYear: number;
+  defaultYear: number;
+  siteSuffixes: string[];
+  genericSources: string[];
+  siteSuffixPattern: string;
+  minSourceLength: number;
+  maxSlugLength: number;
+  forbiddenFilenameChars: string;
+  filename: FilenameRules;
+  sanitize: SanitizeRules;
+  links: LinkRules;
+}
+
+/** Input document carried from the load stage onward. */
+export interface RawArticle {
+  /** Exact file name inside the articles directory. */
+  filename: string;
+  /** Raw UTF-8 text read from disk. */
+  raw: string;
+  /** Project-relative or caller-supplied label used in diagnostics. */
+  file: string;
+}
+
+/** Normalized article content produced by the normalize stage. */
