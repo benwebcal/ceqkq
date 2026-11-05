@@ -101,3 +101,20 @@ export interface ProcessedArticle {
   entry: ArticleEntry;
   warnings: string[];
 }
+
+export interface PipelineResult<T> {
+  ok: boolean;
+  items: T[];
+  diagnostics: ContentDiagnostic[];
+}
+
+export interface PipelineStage<I, O> {
+  readonly name: PipelineStageName;
+  run(input: I, context: PipelineContext): O;
+}
+
+export interface PipelineContext {
+  rules: ContentRules;
+  /** Shared diagnostics collector across all pipeline stages. */
+  diagnostics: ContentDiagnostic[];
+}
