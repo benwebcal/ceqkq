@@ -26,3 +26,17 @@ export interface SanitizeRules {
   stripComments: boolean;
   collapseBlankLines: boolean;
 }
+
+export interface LinkRules {
+  allowedLinkSchemes: string[];
+  allowedImageSchemes: string[];
+  /** Non-empty allowlist of hostnames; empty means all non-blocked hosts are fine. */
+  allowedDomains: string[];
+  blockedDomains: string[];
+  allowRelative: boolean;
+  allowFragments: boolean;
+  addRelNoFollow: boolean;
+  /** What to do with a disallowed link/image: strip the markup or fail validation. */
+  onUnsafe: 'strip' | 'error';
+}
+
