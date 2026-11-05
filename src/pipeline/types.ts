@@ -70,3 +70,34 @@ export interface RawArticle {
 }
 
 /** Normalized article content produced by the normalize stage. */
+export interface NormalizedArticle {
+  filename: string;
+  file: string;
+  title: string;
+  topic: string;
+  source: string;
+  category: string;
+  year: number | null;
+  slug: string;
+  body: string;
+  /** True when the fixable issues were recorded rather than treated as errors. */
+  issues: string[];
+}
+
+/** Final renderable record with sanitized HTML/plain text and index metadata. */
+export interface ProcessedArticle {
+  filename: string;
+  file: string;
+  title: string;
+  topic: string;
+  source: string;
+  category: string;
+  year: number | null;
+  slug: string;
+  text: string;
+  html: string;
+  links: string[];
+  images: string[];
+  entry: ArticleEntry;
+  warnings: string[];
+}
