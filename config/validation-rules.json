@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "maxFileBytes": 1048576,
+  "maxBytes": 1048576,
+  "maxFileLines": 20000,
+  "maxFilenameLength": 180,
+  "maxArticleNameLength": 180,
+  "maxBodyLength": 1048576,
+  "allowedYear": 2026,
+  "minYear": 2000,
+  "maxYear": 2026,
+  "maxDuplicateTitleWarnings": 100,
+  "allowedMarkup": ["markdown", "html"],
+  "forbiddenMarkup": ["script", "style", "iframe", "object", "embed", "form", "svg", "math", "template", "noscript"],
+  "forbiddenMarkupTags": ["script", "style", "iframe", "object", "embed", "form", "svg", "math", "template", "noscript"],
+  "allowedExtensions": [".md"],
+  "severity": {
+    "warning": {
+      "exitCode": 0,
+      "blocks": false
+    },
+    "error": {
+      "exitCode": 1,
+      "blocks": true
+    },
+    "usage": {
+      "exitCode": 2,
+      "blocks": true
+    }
+  },
+  "exitCodes": {
+    "ok": 0,
+    "warning": 0,
+    "error": 1,
+    "usage": 2
+  },
+  "rules": {
+    "oversizedFile": "error",
+    "pathTraversal": "error",
+    "unsupportedMarkup": "error",
+    "duplicateTitle": "warning",
+    "malformedYear": "error",
+    "conflictingMetadata": "error",
+    "missingYear": "error"
+  }
+}
