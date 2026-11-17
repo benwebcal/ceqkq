@@ -10,7 +10,13 @@ export type ContentErrorCode =
   | 'MISSING_FRONTMATTER'
   | 'INVALID_FRONTMATTER'
   | 'DUPLICATE_SLUG'
-  | 'UNSAFE_URL';
+  | 'UNSAFE_URL'
+  | 'OVERSIZED_FILE'
+  | 'PATH_TRAVERSAL'
+  | 'UNSUPPORTED_MARKUP'
+  | 'DUPLICATE_TITLE'
+  | 'MALFORMED_YEAR'
+  | 'CONFLICTING_METADATA';
 
 export type DiagnosticSeverity = 'error' | 'warning';
 
