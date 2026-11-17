@@ -137,7 +137,8 @@ export function severityForCode(code: ContentErrorCode, rules: Readonly<Record<s
 export function formatDiagnostics(diagnostics: readonly ContentDiagnostic[]): string[] {
   return diagnostics.map((item) => {
     const location = item.line === undefined ? item.file : `${item.file}:${item.line}`;
-    return `${location}: [${item.code}] ${item.message}`;
+    const severity = item.severity === 'warning' ? 'warning' : 'error';
+    return `${location}: [${severity}] [${item.code}] ${item.message}`;
   });
 }
 
