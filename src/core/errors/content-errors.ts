@@ -125,6 +125,14 @@ export class UnsafeUrlError extends ContentError {
   }
 }
 
+/** Severity of a specific diagnostic code, derived from the configured rules. */
+export function severityForCode(code: ContentErrorCode, rules: Readonly<Record<string, string>> = {}): DiagnosticSeverity {
+  const defaultWarning = code === 'DUPLICATE_SLUG' || code === 'UNSAFE_URL' || code === 'DUPLICATE_TITLE';
+  const configured = rules[code];
+  if (configured === 'error' || configured === 'warning') return configured;
+  return defaultWarning ? 'warning' : 'error';
+}
+
 /** Format a list of diagnostics as `file:line: [CODE] message` lines. */
 export function formatDiagnostics(diagnostics: readonly ContentDiagnostic[]): string[] {
   return diagnostics.map((item) => {
