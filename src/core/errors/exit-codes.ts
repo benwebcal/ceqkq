@@ -10,3 +10,17 @@ export type Severity = 'info' | 'warning' | 'error';
 export function exitCodeForSeverity(severity: Severity): number {
   return severity === 'error' ? EXIT_CODE_ERROR : EXIT_CODE_OK;
 }
+
+/** Choose the highest-priority exit code from a set of diagnostics. */
+export function exitCodeForDiagnostics(
+  diagnostics: readonly { readonly severity: Severity }[],
+): number {
+  return diagnostics.some((item) => item.severity === 'error') ? EXIT_CODE_ERROR : EXIT_CODE_OK;
+}
+
+/** True when diagnostics contain at least one blocking error. */
+export function hasBlockingErrors(
+  diagnostics: readonly { readonly severity: Severity }[],
+): boolean {
+  return exitCodeForDiagnostics(diagnostics) !== EXIT_CODE_OK;
+}
